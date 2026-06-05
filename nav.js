@@ -25,6 +25,7 @@ function updateNavAuth() {
         if (userWrap)  userWrap.style.display  = 'none';
     }
     updateCartBadge();
+    if (typeof updateMobileNav === 'function') updateMobileNav();
 }
 
 function updateCartBadge() {
@@ -173,9 +174,56 @@ function openOrdersModal() {
     openModal('ordersModal');
 }
 
+// ── Mobile Nav Drawer ────────────────────────────────────────
+function openMobileNav() {
+    const overlay = document.getElementById('mobileNavOverlay');
+    const drawer  = document.getElementById('mobileNavDrawer');
+    const burger  = document.getElementById('hamburgerBtn');
+    if (!overlay || !drawer) return;
+    overlay.style.display = 'block';
+    // force reflow so transition plays
+    overlay.getBoundingClientRect();
+    overlay.classList.add('open');
+    drawer.classList.add('open');
+    if (burger) burger.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeMobileNav() {
+    const overlay = document.getElementById('mobileNavOverlay');
+    const drawer  = document.getElementById('mobileNavDrawer');
+    const burger  = document.getElementById('hamburgerBtn');
+    if (!overlay || !drawer) return;
+    overlay.classList.remove('open');
+    drawer.classList.remove('open');
+    if (burger) burger.classList.remove('open');
+    document.body.style.overflow = '';
+    // hide overlay after transition
+    setTimeout(() => { overlay.style.display = 'none'; }, 280);
+}
+
+function updateMobileNav() {
+    const s = getSession();
+    const mobileLoginBtn  = document.getElementById('mobileLoginBtn');
+    const mobileUserLinks = document.getElementById('mobileUserLinks');
+    const mobileCartBadge = document.getElementById('mobileCartBadge');
+
+    if (mobileLoginBtn)  mobileLoginBtn.style.display  = s ? 'none' : '';
+    if (mobileUserLinks) mobileUserLinks.style.display = s ? '' : 'none';
+
+    // cart badge in mobile nav
+    if (mobileCartBadge) {
+        const cart  = getCart();
+        const total = cart.reduce((sum, i) => sum + i.quantity, 0);
+        if (total > 0) { mobileCartBadge.textContent = total; mobileCartBadge.style.display = 'flex'; }
+        else           { mobileCartBadge.style.display = 'none'; }
+    }
+}
+
 // ── Boot ─────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     updateNavAuth();
+    updateMobileNav();
 
     // Close modals on overlay click
     document.querySelectorAll('.modal-overlay').forEach(el => {
@@ -186,4 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', () => {
         document.getElementById('dropdownMenu')?.classList.remove('show');
     });
+
+    // Mobile nav overlay click closes drawer
+    document.getElementById('mobileNavOverlay')?.addEventListener('click', closeMobileNav);
 });
