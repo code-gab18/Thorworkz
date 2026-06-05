@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In / Sign Up — Thorworkz Autoparts</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    /* Nav extras */
+    .user-icon-dropdown{position:relative;}
+    #userIconName{font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:#111;}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1.5px solid #111;border-radius:4px;min-width:160px;padding:.4rem 0;box-shadow:0 6px 24px rgba(0,0,0,.13);opacity:0;visibility:hidden;transform:translateY(-6px);transition:all .2s ease;z-index:500;}
+    .dropdown-menu.show{opacity:1;visibility:visible;transform:none;}
+    .dropdown-menu a,.dropdown-menu button{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;font-family:'Courier New',monospace;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#111;text-decoration:none;background:none;border:none;width:100%;cursor:pointer;transition:background .15s ease;}
+    .dropdown-menu a:hover,.dropdown-menu button:hover{background:#f5f5f5;}
+    .cart-link{position:relative;}
+    .cart-badge{position:absolute;top:-6px;right:-8px;background:#111;color:#fff;font-size:.52rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+    /* Login page layout */
+    .login-page-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem;background:#f5f5f5;}
+    .login-card{background:#fff;border:1.5px solid #e0e0e0;border-radius:6px;padding:2.8rem 3rem;max-width:480px;width:100%;font-family:'Courier New',monospace;box-shadow:0 6px 32px rgba(0,0,0,.08);}
+    .login-card-title{font-size:.9rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;margin-bottom:1.8rem;padding-bottom:.8rem;border-bottom:2px solid #111;}
+    .auth-tabs-m{display:flex;margin-bottom:1.8rem;border:1.5px solid #111;border-radius:3px;overflow:hidden;}
+    .auth-tab-m{flex:1;padding:.6rem;font-family:'Courier New',monospace;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:#fff;border:none;cursor:pointer;transition:all .18s ease;}
+    .auth-tab-m.active{background:#111;color:#fff;}
+    .auth-form-m{display:none;flex-direction:column;gap:.9rem;}
+    .auth-form-m.active{display:flex;}
+    .auth-form-m label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:.25rem;}
+    .auth-form-m input{width:100%;padding:.65rem .9rem;border:1.5px solid #ddd;border-radius:3px;font-family:'Courier New',monospace;font-size:.84rem;outline:none;transition:border-color .18s ease;background:#fafafa;}
+    .auth-form-m input:focus{border-color:#111;background:#fff;}
+    .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+    .btn-primary{background:#111;color:#fff;border:2px solid #111;padding:.7rem 1.4rem;font-family:'Courier New',monospace;font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .18s ease;margin-top:.4rem;width:100%;}
+    .btn-primary:hover{background:transparent;color:#111;}
+    .btn-ghost{background:transparent;color:#666;border:none;padding:.4rem;font-family:'Courier New',monospace;font-size:.7rem;cursor:pointer;letter-spacing:1px;text-decoration:underline;width:100%;text-align:center;}
+    .btn-ghost:hover{color:#111;}
+    .auth-msg{font-size:.7rem;color:#c00;letter-spacing:.5px;min-height:.9rem;}
+    .auth-success{color:#080;}
+    /* account/orders modal stubs needed by nav.js */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:8000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .25s ease;}
+    .modal-overlay.open{opacity:1;visibility:visible;}
+    .modal-box{background:#fff;border-radius:4px;padding:2.4rem 2.8rem;max-width:480px;width:92%;position:relative;transform:scale(.94) translateY(12px);transition:transform .25s ease;font-family:'Courier New',monospace;}
+    .modal-overlay.open .modal-box{transform:scale(1) translateY(0);}
+    .modal-close{position:absolute;top:.9rem;right:1rem;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#666;}
+    .modal-close:hover{color:#111;}
+    .modal-title{font-size:.85rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:1.6rem;border-bottom:2px solid #111;padding-bottom:.7rem;}
+    .account-section{background:#fff;border:1.5px solid #e0e0e0;border-radius:4px;padding:1.6rem;margin-bottom:1.2rem;}
+    .account-section-title{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;color:#666;}
+    .account-field{margin-bottom:.9rem;}
+    .account-field label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:.3rem;}
+    .account-field input{width:100%;padding:.6rem .8rem;border:1.5px solid #ddd;border-radius:3px;font-family:'Courier New',monospace;font-size:.82rem;outline:none;transition:border-color .18s ease;background:#fafafa;}
+    .account-field input:focus{border-color:#111;background:#fff;}
+    .order-card{background:#fff;border:1.5px solid #e0e0e0;border-radius:4px;padding:1.4rem 1.6rem;margin-bottom:1rem;}
+    .order-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;}
+    .order-id{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#666;}
+    .order-date{font-size:.65rem;color:#888;}
+    .order-badge{font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:.25rem .6rem;border-radius:2px;background:#111;color:#fff;}
+    .order-items-list{margin:.6rem 0;padding-left:.8rem;border-left:2px solid #e0e0e0;}
+    .order-item-line{font-size:.7rem;padding:.2rem 0;}
+    .order-total-line{font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:.6rem;}
+    .order-meta{font-size:.65rem;color:#888;margin-top:.4rem;}
+    .orders-empty{text-align:center;font-size:.82rem;color:#666;padding:4rem 0;text-transform:uppercase;}
+    </style>
+</head>
+<body>
+<!-- Account / Orders modals (used by nav.js) -->
+<div class="modal-overlay" id="accountModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal('accountModal')">&times;</button>
+        <div class="modal-title">My Account</div>
+        <div class="account-section">
+            <div class="account-section-title">Profile</div>
+            <div class="account-field"><label>Username</label><input type="text" id="accUsername"></div>
+            <div class="account-field"><label>Email</label><input type="email" id="accEmail" readonly style="color:#888;cursor:not-allowed;"></div>
+            <div class="auth-msg" id="accMsg"></div>
+            <button class="btn-primary" onclick="saveUsername()">Save Username</button>
+        </div>
+        <div class="account-section">
+            <div class="account-section-title">Change Password</div>
+            <div class="account-field"><label>Current Password</label><input type="password" id="accCurrPass" placeholder="Current password"></div>
+            <div class="account-field"><label>New Password</label><input type="password" id="accNewPass" placeholder="New password"></div>
+            <div class="account-field"><label>Confirm New Password</label><input type="password" id="accConfPass" placeholder="Confirm new password"></div>
+            <div class="auth-msg" id="passMsg"></div>
+            <button class="btn-primary" onclick="changePassword()">Update Password</button>
+        </div>
+    </div>
+</div>
+<div class="modal-overlay" id="ordersModal">
+    <div class="modal-box" style="max-width:580px;max-height:82vh;overflow-y:auto;">
+        <button class="modal-close" onclick="closeModal('ordersModal')">&times;</button>
+        <div class="modal-title">My Orders</div>
+        <div id="ordersContent"></div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo" onclick="window.location='index.html'" style="cursor:pointer;">Thorworkz Autoparts</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="policies.html">Policies</a>
+        <a href="about.html">About</a>
+        <a href="cart.html" class="cart-link">
+            Cart <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+        </a>
+        <div class="user-icon-dropdown" id="userDropdownWrap" style="display:none;">
+                <i class="bx bx-user-circle" id="userIconName" onclick="toggleUserDropdown(event)" 
+                style="
+                font-size:1.7rem;
+                font-weight: 550;
+                cursor:pointer;
+                color:#111;
+                display:block;
+                line-height:1;"></i>
+                
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="#" onclick="openAccountModal();return false;"><i class="fas fa-user"></i> Account</a>
+                <a href="#" onclick="openOrdersModal();return false;"><i class="fas fa-box"></i> Orders</a>
+                <button onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+            </div>
+        </div>
+        <a href="login.html" class="login-btn active" id="navLoginBtn">Log In</a>
+    </nav>
+</header>
+
+<!-- LOGIN PAGE CONTENT -->
+<div class="login-page-wrap">
+    <div class="login-card">
+        <div class="login-card-title">Welcome Back</div>
+
+        <div class="auth-tabs-m">
+            <button class="auth-tab-m active" id="mLoginTab"  onclick="switchAuthTabPage('login')">Login</button>
+            <button class="auth-tab-m"        id="mSignupTab" onclick="switchAuthTabPage('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login form -->
+        <div class="auth-form-m active" id="mLoginForm">
+            <div><label for="mLoginEmail">Email</label><input type="email" id="mLoginEmail" placeholder="your@email.com" autocomplete="username"></div>
+            <div><label for="mLoginPassword">Password</label><input type="password" id="mLoginPassword" placeholder="••••••••" autocomplete="current-password"></div>
+            <div class="auth-msg" id="loginMsg"></div>
+            <button class="btn-primary" onclick="handleLoginPage()">Sign In</button>
+            <button class="btn-ghost" onclick="switchAuthTabPage('signup')">Don't have an account? Sign Up</button>
+        </div>
+
+        <!-- Sign Up form -->
+        <div class="auth-form-m" id="mSignupForm">
+            <div class="form-row-2">
+                <div><label for="mSignupUsername">Username</label><input type="text" id="mSignupUsername" placeholder="johndoe" autocomplete="username"></div>
+                <div><label for="mSignupEmail">Email</label><input type="email" id="mSignupEmail" placeholder="your@email.com" autocomplete="email"></div>
+            </div>
+            <div class="form-row-2">
+                <div><label for="mSignupPhone">Phone</label><input type="tel" id="mSignupPhone" placeholder="+63 9XX XXX XXXX"></div>
+                <div><label for="mSignupPassword">Password</label><input type="password" id="mSignupPassword" placeholder="min 6 chars" autocomplete="new-password"></div>
+            </div>
+            <div class="auth-msg" id="signupMsg"></div>
+            <button class="btn-primary" onclick="handleSignupPage()">Create Account</button>
+            <button class="btn-ghost" onclick="switchAuthTabPage('login')">Already have an account? Log In</button>
+        </div>
+    </div>
+</div>
+
+<footer class="main-footer">
+    <div class="footer-inner">
+        <span>&copy; 2025 Thorworkz Autoparts. All rights reserved.</span>
+    </div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => document.getElementById('page-loader').classList.add('hidden'), 1200);
+        // If already logged in, redirect to home
+        if (getSession()) window.location.href = 'index.html';
+        // Check URL params
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('tab') === 'signup') switchAuthTabPage('signup');
+    });
+
+    function switchAuthTabPage(tab) {
+        document.getElementById('mLoginForm').classList.toggle('active', tab==='login');
+        document.getElementById('mSignupForm').classList.toggle('active', tab==='signup');
+        document.getElementById('mLoginTab').classList.toggle('active', tab==='login');
+        document.getElementById('mSignupTab').classList.toggle('active', tab==='signup');
+        document.getElementById('loginMsg').textContent  = '';
+        document.getElementById('signupMsg').textContent = '';
+    }
+
+    function handleLoginPage() {
+        const email = document.getElementById('mLoginEmail').value.trim();
+        const pass  = document.getElementById('mLoginPassword').value;
+        const msg   = document.getElementById('loginMsg');
+        msg.className = 'auth-msg';
+        if (!email||!pass) { msg.textContent='Please fill in all fields.'; return; }
+        const users = getUsers();
+        const user  = users.find(u => u.email.toLowerCase()===email.toLowerCase());
+        if (!user)               { msg.textContent='No account found with that email.'; return; }
+        if (user.password!==pass){ msg.textContent='Incorrect password. Try again.'; return; }
+        saveSession({ email: user.email, username: user.username });
+        msg.className = 'auth-msg auth-success';
+        msg.textContent = `Welcome back, ${user.username}! Redirecting...`;
+        setTimeout(() => window.location.href='index.html', 1000);
+    }
+
+    function handleSignupPage() {
+        const username = document.getElementById('mSignupUsername').value.trim();
+        const email    = document.getElementById('mSignupEmail').value.trim();
+        const phone    = document.getElementById('mSignupPhone').value.trim();
+        const pass     = document.getElementById('mSignupPassword').value;
+        const msg      = document.getElementById('signupMsg');
+        msg.className  = 'auth-msg';
+        if (!username||!email||!phone||!pass) { msg.textContent='Please fill in all fields.'; return; }
+        if (pass.length<6) { msg.textContent='Password must be at least 6 characters.'; return; }
+        const users = getUsers();
+        if (users.find(u=>u.email.toLowerCase()===email.toLowerCase())) {
+            msg.textContent='An account with that email already exists.'; return;
+        }
+        users.push({ username, email, phone, password: pass });
+        saveUsers(users);
+        saveSession({ email, username });
+        msg.className = 'auth-msg auth-success';
+        msg.textContent = 'Account created! Redirecting...';
+        setTimeout(() => window.location.href='index.html', 1000);
+    }
+</script>
+</body>
+</html>

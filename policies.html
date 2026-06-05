@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policies — Thorworkz Autoparts</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    /* ── MODALS ─────────────────────────────────────────────── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:8000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .25s ease;}
+    .modal-overlay.open{opacity:1;visibility:visible;}
+    .modal-box{background:#fff;border-radius:4px;padding:2.4rem 2.8rem;max-width:480px;width:92%;position:relative;transform:scale(.94) translateY(12px);transition:transform .25s ease;font-family:'Courier New',monospace;}
+    .modal-overlay.open .modal-box{transform:scale(1) translateY(0);}
+    .modal-close{position:absolute;top:.9rem;right:1rem;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#666;line-height:1;}
+    .modal-close:hover{color:#111;}
+    .modal-title{font-size:.85rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:1.6rem;border-bottom:2px solid #111;padding-bottom:.7rem;}
+    .auth-tabs-m{display:flex;margin-bottom:1.6rem;border:1.5px solid #111;border-radius:3px;overflow:hidden;}
+    .auth-tab-m{flex:1;padding:.55rem;font-family:'Courier New',monospace;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:#fff;border:none;cursor:pointer;transition:all .18s ease;}
+    .auth-tab-m.active{background:#111;color:#fff;}
+    .auth-form-m{display:none;flex-direction:column;gap:.85rem;}
+    .auth-form-m.active{display:flex;}
+    .auth-form-m label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:.25rem;}
+    .auth-form-m input{width:100%;padding:.6rem .8rem;border:1.5px solid #ddd;border-radius:3px;font-family:'Courier New',monospace;font-size:.82rem;outline:none;transition:border-color .18s ease;background:#fafafa;}
+    .auth-form-m input:focus{border-color:#111;background:#fff;}
+    .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+    .btn-primary{background:#111;color:#fff;border:2px solid #111;padding:.65rem 1.4rem;font-family:'Courier New',monospace;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .18s ease;margin-top:.3rem;}
+    .btn-primary:hover{background:transparent;color:#111;}
+    .btn-ghost{background:transparent;color:#666;border:none;padding:.4rem;font-family:'Courier New',monospace;font-size:.68rem;cursor:pointer;letter-spacing:1px;text-decoration:underline;}
+    .btn-ghost:hover{color:#111;}
+    .auth-msg{font-size:.7rem;color:#c00;letter-spacing:.5px;margin-top:-.3rem;min-height:.9rem;}
+    .auth-success{color:#080;}
+    /* ── NAV ─────────────────────────────────────────────────── */
+    .user-icon-dropdown{position:relative;}
+    #userIconName{font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:#111;}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1.5px solid #111;border-radius:4px;min-width:160px;padding:.4rem 0;box-shadow:0 6px 24px rgba(0,0,0,.13);opacity:0;visibility:hidden;transform:translateY(-6px);transition:all .2s ease;z-index:500;}
+    .dropdown-menu.show{opacity:1;visibility:visible;transform:none;}
+    .dropdown-menu a,.dropdown-menu button{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;font-family:'Courier New',monospace;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#111;text-decoration:none;background:none;border:none;width:100%;cursor:pointer;transition:background .15s ease;}
+    .dropdown-menu a:hover,.dropdown-menu button:hover{background:#f5f5f5;}
+    .cart-link{position:relative;}
+    .cart-badge{position:absolute;top:-6px;right:-8px;background:#111;color:#fff;font-size:.52rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+    /* ── ACCOUNT / ORDERS ───────────────────────────────────── */
+    .account-section{background:#fff;border:1.5px solid #e0e0e0;border-radius:4px;padding:1.6rem;margin-bottom:1.2rem;}
+    .account-section-title{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;color:#666;}
+    .account-field{margin-bottom:.9rem;}
+    .account-field label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:.3rem;}
+    .account-field input{width:100%;padding:.6rem .8rem;border:1.5px solid #ddd;border-radius:3px;font-family:'Courier New',monospace;font-size:.82rem;outline:none;transition:border-color .18s ease;background:#fafafa;}
+    .account-field input:focus{border-color:#111;background:#fff;}
+    .order-card{background:#fff;border:1.5px solid #e0e0e0;border-radius:4px;padding:1.4rem 1.6rem;margin-bottom:1rem;}
+    .order-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;}
+    .order-id{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#666;}
+    .order-date{font-size:.65rem;color:#888;letter-spacing:.5px;}
+    .order-badge{font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:.25rem .6rem;border-radius:2px;background:#111;color:#fff;}
+    .order-items-list{margin:.6rem 0;padding-left:.8rem;border-left:2px solid #e0e0e0;}
+    .order-item-line{font-size:.7rem;letter-spacing:.5px;padding:.2rem 0;}
+    .order-total-line{font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:.6rem;}
+    .order-meta{font-size:.65rem;color:#888;letter-spacing:.5px;margin-top:.4rem;}
+    .orders-empty{text-align:center;font-size:.82rem;letter-spacing:1px;color:#666;padding:4rem 0;text-transform:uppercase;}
+    </style>
+
+</head>
+<body>
+<!-- ══ AUTH MODAL ════════════════════════════════════════════ -->
+<div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
+        <div class="modal-title">Account</div>
+        <div class="auth-tabs-m">
+            <button class="auth-tab-m active" id="mLoginTab"  onclick="switchAuthTab('login')">Login</button>
+            <button class="auth-tab-m"        id="mSignupTab" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+        <div class="auth-form-m active" id="mLoginForm">
+            <div><label for="mLoginEmail">Email</label><input type="email" id="mLoginEmail" placeholder="your@email.com"></div>
+            <div><label for="mLoginPassword">Password</label><input type="password" id="mLoginPassword" placeholder="••••••••"></div>
+            <div class="auth-msg" id="loginMsg"></div>
+            <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+            <button class="btn-ghost" onclick="switchAuthTab('signup')">Don't have an account? Sign Up</button>
+        </div>
+        <div class="auth-form-m" id="mSignupForm">
+            <div class="form-row-2">
+                <div><label for="mSignupUsername">Username</label><input type="text" id="mSignupUsername" placeholder="johndoe"></div>
+                <div><label for="mSignupEmail">Email</label><input type="email" id="mSignupEmail" placeholder="your@email.com"></div>
+            </div>
+            <div class="form-row-2">
+                <div><label for="mSignupPhone">Phone</label><input type="tel" id="mSignupPhone" placeholder="+63 9XX XXX XXXX"></div>
+                <div><label for="mSignupPassword">Password</label><input type="password" id="mSignupPassword" placeholder="min 6 chars"></div>
+            </div>
+            <div class="auth-msg" id="signupMsg"></div>
+            <button class="btn-primary" onclick="handleSignup()">Create Account</button>
+            <button class="btn-ghost" onclick="switchAuthTab('login')">Already have an account? Log In</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ACCOUNT MODAL ═════════════════════════════════════════ -->
+<div class="modal-overlay" id="accountModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal('accountModal')">&times;</button>
+        <div class="modal-title">My Account</div>
+        <div class="account-section">
+            <div class="account-section-title">Profile</div>
+            <div class="account-field"><label>Username</label><input type="text" id="accUsername"></div>
+            <div class="account-field"><label>Email</label><input type="email" id="accEmail" readonly style="color:#888;cursor:not-allowed;"></div>
+            <div class="auth-msg" id="accMsg"></div>
+            <button class="btn-primary" onclick="saveUsername()" style="width:100%">Save Username</button>
+        </div>
+        <div class="account-section">
+            <div class="account-section-title">Change Password</div>
+            <div class="account-field"><label>Current Password</label><input type="password" id="accCurrPass" placeholder="Current password"></div>
+            <div class="account-field"><label>New Password</label><input type="password" id="accNewPass" placeholder="New password"></div>
+            <div class="account-field"><label>Confirm New Password</label><input type="password" id="accConfPass" placeholder="Confirm new password"></div>
+            <div class="auth-msg" id="passMsg"></div>
+            <button class="btn-primary" onclick="changePassword()" style="width:100%">Update Password</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ORDERS MODAL ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="ordersModal">
+    <div class="modal-box" style="max-width:580px;max-height:82vh;overflow-y:auto;">
+        <button class="modal-close" onclick="closeModal('ordersModal')">&times;</button>
+        <div class="modal-title">My Orders</div>
+        <div id="ordersContent"></div>
+    </div>
+</div>
+
+
+    <!-- ============================================================
+         HEADER (Sticky)
+         ============================================================ -->
+        <!-- ══ HEADER ══════════════════════════════════════════════ -->
+    <header>
+        <div class="logo" onclick="window.location='index.html'" style="cursor:pointer;">Thorworkz Autoparts</div>
+        <nav>
+            <a href="index.html" >Home</a>
+            <a href="services.html" >Services</a>
+            <a href="policies.html" class="active">Policies</a>
+            <a href="about.html" >About</a>
+            <a href="cart.html" class="cart-link">
+                Cart <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+            </a>
+            <div class="user-icon-dropdown" id="userDropdownWrap" style="display:none;">
+                <i class="bx bx-user-circle" id="userIconName" onclick="toggleUserDropdown(event)" 
+                style="
+                font-size:1.7rem;
+                font-weight: 550;
+                cursor:pointer;
+                color:#111;
+                display:block;
+                line-height:1;"></i>
+
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <a href="#" onclick="openAccountModal();return false;"><i class="fas fa-user"></i> Account</a>
+                    <a href="#" onclick="openOrdersModal();return false;"><i class="fas fa-box"></i> Orders</a>
+                    <button onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+                </div>
+            </div>
+            <a href="#" class="login-btn" id="navLoginBtn" onclick="openModal('authModal');return false;">Log In</a>
+        </nav>
+    </header>
+
+    <!-- ============================================================
+         POLICIES BODY
+         ============================================================ -->
+    <div class="policy">
+        <h1>Privacy &amp; Policy</h1>
+
+        <p>
+            For purposes of this Privacy Policy, "you" and "your" means you as the user of the Services,
+            whether you are a customer, website visitor, or another individual whose information we have
+            collected pursuant to this Privacy Policy.
+        </p>
+        <p>
+            Please read this Privacy Policy carefully. By using and accessing any of the Services, you agree
+            to the collection, use, and disclosure of your information as described in this Privacy Policy.
+            If you do not agree to this Privacy Policy, please do not use or access any of the Services.
+        </p>
+
+        <h4>How We Collect and Use Your Personal Information</h4>
+        <p>
+            To provide the Services, we collect and have collected over the past 12 months personal
+            information about you from a variety of sources as set out below. The information we collect
+            and use varies depending on how you interact with us.
+        </p>
+        <p>
+            In addition to the specific uses set out below, we may use information we collect about you
+            to communicate with you, provide the Services, comply with any applicable legal obligations,
+            enforce any applicable terms of service, and to protect or defend the Services, our rights,
+            and the rights of our users or others.
+        </p>
+
+        <h4>What Personal Information We Collect</h4>
+        <p>
+            The types of personal information we obtain about you depends on how you interact with our
+            Site and use our Services. When we use the term "personal information", we refer to information
+            that identifies, relates to, describes, or can be associated with you.
+        </p>
+
+        <h4>Information We Collect Directly from You</h4>
+        <p>Information that you directly submit to us through our Services may include:</p>
+        <p>• Basic contact details including your name, address, phone number, email.</p>
+        <p>• Order information including your name, billing address, shipping address, payment confirmation, email address, phone number.</p>
+        <p>• Account information including your username, password, security questions.</p>
+        <p>• Shopping information including the items you view, put in your cart or add to your wishlist.</p>
+        <p>• Customer support information including the information you choose to include in communications with us.</p>
+
+        <h4>❌ No Refund Policy</h4>
+        <p>• All sales are final. We do not issue refunds once an order is confirmed and processed.</p>
+        <p>• Please double-check your orders before placing them. If there's a problem with your item (wrong or damaged), contact us within 24–48 hours so we can help resolve the issue.</p>
+
+        <h4>🏁 Pick-Up Policy</h4>
+        <p>• Customers may choose to pick up their orders at our designated pick-up location.</p>
+        <p>• Pick-up schedule will be coordinated after order confirmation.</p>
+        <p>• Please arrive on time and bring proof of order (screenshot, receipt, or order number).</p>
+        <p>• Unclaimed orders after the specified number of days may be cancelled without refund.</p>
+
+        <h4>🚚 Delivery Policy</h4>
+        <p>We offer nationwide and local delivery through trusted courier services:</p>
+        <p>• LBC — For nationwide shipping</p>
+        <p>• Victory Liner Drop &amp; Go — For provincial delivery</p>
+        <p>• Lalamove / GrabExpress — For same-day or scheduled local delivery (within serviceable areas)</p>
+
+        <h4>📌 Important Reminders</h4>
+        <p>• Delivery fee depends on your location and chosen courier.</p>
+        <p>• Once your order is confirmed, we will coordinate with you regarding the courier, estimated delivery time, and shipping cost.</p>
+        <p>• Please ensure your address and contact details are correct to avoid delays or failed deliveries.</p>
+        <p>• Delivery time varies depending on location, weather, and courier availability.</p>
+
+        <h4>📌 Terms and Conditions</h4>
+        <p>• Follow our shop rules.</p>
+        <p>• Respect deadlines &amp; payment terms.</p>
+        <p>• Maintain clear and respectful communication.</p>
+        <p>• We reserve the right to refuse service in cases of policy violations.</p>
+    </div>
+
+    <!-- ============================================================
+         SUBSCRIPTION / COMMUNITY SECTION
+         ============================================================ -->
+    <section id="subscription-section" class="subscription-section">
+        <div class="subscription-row">
+
+            <div class="subscription-col">
+                <div class="subscription-col-title">Contact Us</div>
+                <div class="contact-info">
+                    <div class="contact-number"><p>Mervin Nuque:</p>+63 917 156 4907</div>
+                    <div class="contact-number"><p>Justine Nuque:</p>+63 956 028 4315</div>
+                    <div class="contact-number"><p>Kevin Nuque:</p>+63 967 462 7082</div>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-label">Email</div>
+                    <a href="mailto:nuquejustine1004@gmail.com" class="contact-link">nuquejustine1004@gmail.com</a>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-label">Facebook Page</div>
+                    <a href="#" class="contact-link">Thorworks Autoshop</a>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-label">Address</div>
+                    <div class="contact-address">Gatbuca, Calumpit, Bulacan</div>
+                </div>
+            </div>
+
+            <div class="subscription-left">
+                <div class="subscription-title">Join the Community</div>
+                <form class="subscription-form" onsubmit="event.preventDefault();">
+                    <input type="email" placeholder="E-mail" required>
+                    <button type="submit">Sign Up</button>
+                </form>
+                <ul class="contact-quicklinks">
+                    <li><a href="#" onclick="openModal('authModal');return false;">Log In</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="policies.html">Policies</a></li>
+                </ul>
+                <div class="subscription-socials">
+                    <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer class="main-footer">
+        <div class="footer-inner">
+            <span>&copy; 2025 Thorworkz Autoparts. All rights reserved.</span>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+         SCRIPTS
+         ============================================================ -->
+
+    <script src="nav.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => document.getElementById('page-loader').classList.add('hidden'), 1200);
+        });
+    </script>
+</body>
+</html>
